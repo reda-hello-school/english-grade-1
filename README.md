@@ -99,3 +99,11 @@ There is no Android emulator here, so the APK has never been seen launching - sa
 ## Rules the user set
 
 Free plans only, nothing paid. Never put a password in a chat message. Never invent an email or a code. Do not touch her Google account or read her Gmail. No Netlify deploys unless she asks. Do not distribute the APK link. Keep artwork, layout and sounds identical; only delivery changes. Keep old versions available (`/archive/vNN/` with its own cache name).
+
+## App name, icons and archives (v53 onwards)
+
+The source zip may carry `manifest.webmanifest` and `icons/` at the `bookall-src/` root. When it does, `build.sh` copies those icons and `gen_sw.py` uses that manifest verbatim (name, short_name, theme colour, icons) and sets the page `<title>` and the apple-touch-icon/favicon links from it. When it does not, the old "Hello, School!" manifest and `icons/` in this kit are used. v53 renamed the app to **Hello English G1** with the boy-and-girl icon set.
+
+Archives: every directory in this kit named `archive<NN>` is published at `/archive/v<NN>/` on each build, with its own cache name. `archive44/` is v44 (`hello-school-v44-archive`), `archive52/` is v52 (`hello-school-v52-archive`, built from the v52 source with that cache name). They are committed here so a fresh clone keeps republishing them.
+
+The APK in `download/english-grade-1.apk` comes from the `english-grade1-apk` repo's GitHub Actions release (tag `v1.0`); copy the new asset over it before a build so the site serves the current APK. v53's APK is "Hello English G1" version 1.1 (versionCode 2), same signing key, so `assetlinks.json` did not change.

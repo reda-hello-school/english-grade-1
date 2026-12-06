@@ -50,10 +50,20 @@ e=e.replace("function toBlobUrl(dataUri) {\n","function toBlobUrl(dataUri) {\n  
 open('src/book/engine.ts','w').write(e)
 EOF
 npx vite build 2>&1 | grep -E "index-|built|rror"
-cp -r "$K/icons" dist/
+if [ -d "$SRC/icons" ]; then
+  cp -r "$SRC/icons" dist/
+else
+  cp -r "$K/icons" dist/
+fi
 mkdir -p dist/.well-known && cp "$K/assetlinks.json" dist/.well-known/assetlinks.json
 mkdir -p dist/download && cp "$K/download"/* dist/download/
-mkdir -p dist/archive && rm -rf dist/archive/v44 && cp -r "$K/archive44" dist/archive/v44
-python3 "$K/gen_sw.py" "$CACHE"
+mkdir -p dist/archive
+for a in "$K"/archive[0-9]*; do
+  [ -d "$a" ] || continue
+  v=$(basename "$a" | sed 's/^archive//')
+  rm -rf "dist/archive/v$v"
+  cp -r "$a" "dist/archive/v$v"
+done
+python3 "$K/gen_sw.py" "$CACHE" "$SRC"
 mkdir -p "$(dirname "$OUT")" && cd dist && rm -f "$OUT" && zip -qr "$OUT" .
 echo "built $OUT"; ls -l "$OUT"; du -sh .

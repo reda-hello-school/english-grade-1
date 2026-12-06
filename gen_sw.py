@@ -164,47 +164,74 @@ self.addEventListener('fetch', (event) => {
 SW = SW.replace('__CACHE__', cache).replace('__CORE__', json.dumps(core, indent=0)).replace('__ALL__', json.dumps(allf, indent=0))
 open(os.path.join(dist, 'sw.js'), 'w').write(SW)
 
-manifest = {
-    "id": "./",
-    "name": "Hello, School! - Grade 1 English",
-    "short_name": "Hello School",
-    "description": "Grade 1 English book: six units with two facing pages each, tap-to-hear words, games and a parents' report.",
-    "lang": "ar",
-    "dir": "rtl",
-    "start_url": "./",
-    "scope": "./",
-    "display": "standalone",
-    "orientation": "any",
-    "background_color": "#FDFCF6",
-    "theme_color": "#1F3A63",
-    "categories": ["education", "books"],
-    "icons": [
-        {"src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
-        {"src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
-        {"src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"},
-    ],
-}
-open(os.path.join(dist, 'manifest.webmanifest'), 'w').write(json.dumps(manifest, indent=2, ensure_ascii=False) + '\n')
+import re
+
+# The source zip may carry its own manifest and icon set (v53 onwards: the app
+# is named "Hello English G1" with the boy-and-girl icon). When it does, that
+# manifest and those icons are what ship; otherwise fall back to the originals.
+src = sys.argv[2] if len(sys.argv) > 2 else ''
+src_manifest = os.path.join(src, 'manifest.webmanifest') if src else ''
+if src_manifest and os.path.isfile(src_manifest):
+    mj = json.load(open(src_manifest, encoding='utf-8'))
+    open(os.path.join(dist, 'manifest.webmanifest'), 'w', encoding='utf-8').write(
+        json.dumps(mj, indent=2, ensure_ascii=False) + '\n')
+    APP_NAME = mj.get('name') or 'Hello English G1'
+    APP_SHORT = mj.get('short_name') or APP_NAME
+    THEME = mj.get('theme_color') or '#1F3A63'
+else:
+    APP_NAME = 'Hello, School! - Grade 1 English'
+    APP_SHORT = 'Hello School'
+    THEME = '#1F3A63'
+    manifest = {
+        "id": "./",
+        "name": APP_NAME,
+        "short_name": APP_SHORT,
+        "description": "Grade 1 English book: six units with two facing pages each, tap-to-hear words, games and a parents' report.",
+        "lang": "ar",
+        "dir": "rtl",
+        "start_url": "./",
+        "scope": "./",
+        "display": "standalone",
+        "orientation": "any",
+        "background_color": "#FDFCF6",
+        "theme_color": THEME,
+        "categories": ["education", "books"],
+        "icons": [
+            {"src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+            {"src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+            {"src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"},
+        ],
+    }
+    open(os.path.join(dist, 'manifest.webmanifest'), 'w', encoding='utf-8').write(
+        json.dumps(manifest, indent=2, ensure_ascii=False) + '\n')
+
+icons_dir = os.path.join(dist, 'icons')
+has180 = os.path.isfile(os.path.join(icons_dir, 'apple-touch-icon-180.png'))
+hasFav = os.path.isfile(os.path.join(icons_dir, 'favicon-32.png'))
+apple = './icons/apple-touch-icon-180.png' if has180 else './icons/icon-192.png'
 
 head = (
-    '<link rel="manifest" href="./manifest.webmanifest">'
-    '<link rel="apple-touch-icon" href="./icons/icon-192.png">'
-    '<meta name="theme-color" content="#1F3A63">'
+    '<!--hs-head-start-->'
+    + ('<link rel="icon" type="image/png" sizes="32x32" href="./icons/favicon-32.png">' if hasFav else '')
+    + '<link rel="manifest" href="./manifest.webmanifest">'
+    + '<link rel="apple-touch-icon" href="' + apple + '">'
+    + '<meta name="theme-color" content="' + THEME + '">'
     '<meta name="mobile-web-app-capable" content="yes">'
     '<meta name="apple-mobile-web-app-capable" content="yes">'
     '<meta name="apple-mobile-web-app-status-bar-style" content="default">'
-    '<meta name="apple-mobile-web-app-title" content="Hello School">'
+    '<meta name="apple-mobile-web-app-title" content="' + APP_SHORT + '">'
     '<script>window.__hsInstall=0;window.addEventListener("beforeinstallprompt",function(){window.__hsInstall=1});</script>'
+    '<!--hs-head-end-->'
 )
 p = os.path.join(dist, 'index.html')
-s = open(p).read()
-if 'rel="manifest"' not in s:
-    s = s.replace('<head>', '<head>' + head, 1)
+s = open(p, encoding='utf-8').read()
+if 'hs-head-start' in s:
+    s = re.sub(r'<!--hs-head-start-->.*?<!--hs-head-end-->', head, s, count=1, flags=re.S)
 else:
-    import re
-    s = re.sub(r'<link rel="manifest".*?<meta name="theme-color" content="#1F3A63">', head, s, count=1, flags=re.S)
+    s = s.replace('<head>', '<head>' + head, 1)
+s = re.sub(r'<title>.*?</title>', '<title>' + APP_NAME + '</title>', s, count=1, flags=re.S)
 if 'serviceWorker' not in s:
     s = s.replace('</body>', "<script>if('serviceWorker' in navigator){navigator.serviceWorker.register('./sw.js',{scope:'./'}).catch(function(){})}</script></body>", 1)
-open(p, 'w').write(s)
+open(p, 'w', encoding='utf-8').write(s)
 
 print('sw: core %d files, all %d files, cache %s' % (len(core), len(allf), cache))

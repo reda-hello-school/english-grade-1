@@ -4,7 +4,7 @@ const http = require('http');
 const SITE = 'https://reda-hello-school.github.io/english-grade-1/';
 const CACHE = 'hello-school-v49';
 const MODE = process.argv[2] || 'online';
-const OUT = '/tmp/apk/v49-' + MODE + '.json';
+const OUT = '/tmp/hello-school-verify-' + MODE + '.json';
 const st = { mode: MODE, started: new Date().toISOString() };
 const save = () => fs.writeFileSync(OUT, JSON.stringify(st, null, 2));
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));

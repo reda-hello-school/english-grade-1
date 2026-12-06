@@ -75,7 +75,7 @@ Browser checks: `verify/v49.js` (headless Chrome over CDP, no extra packages) ru
     node /downloads/deploy-kit/verify/v49.js online
     node /downloads/deploy-kit/verify/v49.js offline
 
-It writes `/tmp/apk/v49-<mode>.json`. Copy it per version and edit the constants at the top (`CACHE`, tap list, expected pages). `offline` mode blocks the service worker's own fetches **and** sets the browser offline, then reloads, so "from cache" is real. `verify/v48c.js` is the earlier generic version; `verify/upd.js` measures how many reloads a deploy takes to appear.
+It writes `/tmp/hello-school-verify-<mode>.json`. Copy it per version and edit the constants at the top (`CACHE`, tap list, expected pages). `offline` mode blocks the service worker's own fetches **and** sets the browser offline, then reloads, so "from cache" is real. `verify/v48c.js` is the earlier generic version; `verify/upd.js` measures how many reloads a deploy takes to appear.
 
 Page structure worth knowing: the tests book has 42 pages; tap targets are `.sh-tv-hit[aria-label]` and the picture's own hit is the one carrying `.sh-tv-spk` (a later hit with the same label is the choice/tick row). Typed answers use `.sh-tv-in` plus the button "تمام". The speaker badge is rendered only for pictures in a `.q1.` group whose word has a recording (`App.tsx` around line 680) - that rule is deliberate: q3 tick pages are a reading task, not a listening task.
 

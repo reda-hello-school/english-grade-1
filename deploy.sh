@@ -9,6 +9,9 @@ set -e
 Z=$1; R=${2:-english-grade-1}; TF=${3:-/downloads/.github-token}
 [ -f "$Z" ] || { echo "no zip $Z" >&2; exit 1; }
 [ -f "$TF" ] || { echo "no token file $TF" >&2; exit 1; }
+# make both paths absolute before we cd away
+case "$Z" in /*) ;; *) Z=$(cd "$(dirname "$Z")" && pwd)/$(basename "$Z") ;; esac
+case "$TF" in /*) ;; *) TF=$(cd "$(dirname "$TF")" && pwd)/$(basename "$TF") ;; esac
 T=$(cat "$TF"); D=/tmp/ghdeploy; rm -rf $D; mkdir -p $D; cd $D
 unzip -q "$Z"; touch .nojekyll
 git init -q -b main

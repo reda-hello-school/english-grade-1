@@ -5,7 +5,7 @@
    download cut off by a closed tab or a dead connection continues next open.
    Every reply we hand back while offline is a 200 (a real offline page for a page
    request), so an installed Android app (TWA) never sees a 5xx. Bump CACHE every build. */
-const CACHE = 'hello-school-v69';
+const CACHE = 'hello-school-v70';
 const OFFLINE = './offline.html';
 const CORE = [
 "./",
@@ -837,28 +837,34 @@ async function fill(){
     const cache = await caches.open(CACHE);
     const have = await cachedSet(cache);
     const todo = ALL.filter(function(u){ return !have.has(pathOf(u)); });
-    let done = ALL.length - todo.length, bytes = 0;
+    let done = ALL.length - todo.length, bytes = 0, skipped = [];
     post({type:'fill-progress', state: todo.length ? 'running' : 'done', done: done, total: ALL.length, bytes: 0});
     for (let i = 0; i < todo.length; i += 5) {
       const batch = todo.slice(i, i + 5);
-      const sizes = await Promise.all(batch.map(async function(u){
-        try {
-          const res = await fetch(u, {cache:'reload'});
-          if (!res || !res.ok) return -1;
-          const buf = await res.clone().arrayBuffer();
-          await cache.put(u, new Response(buf, {status:200, statusText:'OK', headers:res.headers}));
-          return buf.byteLength;
-        } catch (e) { return -1; }
+      const out = await Promise.all(batch.map(async function(u){
+        for (let attempt = 0; attempt < 2; attempt++) {
+          try {
+            const res = await fetch(u, {cache:'reload'});
+            if (!res) { await new Promise(function(r){ setTimeout(r, 300); }); continue; }
+            if (!res.ok) return {u:u, size:0, skip:true};
+            const buf = await res.clone().arrayBuffer();
+            await cache.put(u, new Response(buf, {status:200, statusText:'OK', headers:res.headers}));
+            return {u:u, size:buf.byteLength};
+          } catch (e) { await new Promise(function(r){ setTimeout(r, 400); }); }
+        }
+        return {u:u, size:0, failed:true};
       }));
-      if (sizes.some(function(x){ return x === -1; })) {
+      if (out.some(function(r){ return r.failed; })) {
         post({type:'fill-progress', state:'paused', done:done, total:ALL.length, bytes:bytes});
         return;
       }
-      bytes += sizes.reduce(function(a,b){ return a+b; }, 0);
+      out.forEach(function(r){ bytes += r.size; if (r.skip) skipped.push(r.u); });
       done += batch.length;
-      post({type:'fill-progress', state:'running', done:done, total:ALL.length, bytes:bytes});
+      post({type:'fill-progress', state:'running', done:done, total:ALL.length, bytes:bytes, skipped:skipped.length});
+      await new Promise(function(r){ setTimeout(r, 30); });
     }
-    post({type:'fill-progress', state:'done', done:ALL.length, total:ALL.length, bytes:bytes});
+    post({type:'fill-progress', state:'done', done:ALL.length, total:ALL.length, bytes:bytes, skipped:skipped.length});
+    if (skipped.length) post({type:'fill-skipped', urls:skipped});
   } finally { filling = false; }
 }
 

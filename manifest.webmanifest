@@ -1,6 +1,7 @@
 {
   "name": "Hello English G1",
-  "short_name": "Hello English G1",
+  "short_name": "Hello Eng G1",
+  "id": "/english-grade-1/",
   "description": "كتاب إنجليزي تفاعلي للصف الأول الابتدائي من إعداد مس رضا.",
   "lang": "ar",
   "dir": "rtl",
@@ -32,6 +33,29 @@
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"
+    }
+  ],
+  "screenshots": [
+    {
+      "src": "screenshots/phone-home.png",
+      "sizes": "780x1688",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "وحدات الكتاب"
+    },
+    {
+      "src": "screenshots/phone-lesson.png",
+      "sizes": "780x1688",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "درس تفاعلي"
+    },
+    {
+      "src": "screenshots/wide-home.png",
+      "sizes": "1280x800",
+      "type": "image/png",
+      "form_factor": "wide",
+      "label": "وحدات الكتاب"
     }
   ]
 }

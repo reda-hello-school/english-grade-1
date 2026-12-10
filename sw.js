@@ -5,7 +5,7 @@
    download cut off by a closed tab or a dead connection continues next open.
    Every reply we hand back while offline is a 200 (a real offline page for a page
    request), so an installed Android app (TWA) never sees a 5xx. Bump CACHE every build. */
-const CACHE = 'hello-school-v70';
+const CACHE = 'hello-school-v71';
 const OFFLINE = './offline.html';
 const CORE = [
 "./",

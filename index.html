@@ -53,41 +53,6 @@
   }
   if(document.readyState==='complete') boot(); else window.addEventListener('load',boot);
 
-  /* ---- download progress pill ---- */
-  var box=null;
-  function paint(s){
-    var pct=s.total?Math.round(s.done/s.total*100):0;
-    if(s.state==='done'){
-      if(!box) return;
-      document.getElementById('dl-f').style.width='100%';
-      document.getElementById('dl-p').textContent='100%';
-      document.getElementById('dl-t').textContent='خلص، الكتاب بقى شغال من غير نت';
-      setTimeout(function(){ if(box&&box.parentNode){box.parentNode.removeChild(box);} box=null; },2600);
-      return;
-    }
-    if(!box){
-      box=document.createElement('div');
-      box.setAttribute('dir','rtl');
-      box.style.cssText='position:fixed;left:50%;transform:translateX(-50%);top:58px;z-index:2147483000;'
-        +'background:#FFF9EE;border:1px solid #EFE6D2;border-radius:14px;'
-        +'box-shadow:0 4px 14px rgba(31,58,99,.12);padding:7px 14px 9px;display:flex;align-items:center;gap:10px;'
-        +'font:800 12px/1 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;color:#1F3A63;direction:rtl';
-      box.innerHTML='<span id="dl-t">بنحفظ الكتاب على الموبايل</span>'
-        +'<span style="width:92px;height:6px;background:#EFE6D2;border-radius:99px;overflow:hidden;display:block">'
-        +'<i id="dl-f" style="display:block;height:100%;width:0;background:#C79A2E"></i></span>'
-        +'<span id="dl-p" style="color:#8a8272">0%</span>';
-      document.body.appendChild(box);
-    }
-    document.getElementById('dl-f').style.width=pct+'%';
-    document.getElementById('dl-p').textContent=pct+'%';
-    document.getElementById('dl-t').textContent=(s.state==='paused')?'هيكمّل لما النت يرجع':'بنحفظ الكتاب على الموبايل';
-  }
-  navigator.serviceWorker.addEventListener('message',function(e){
-    if(e.data&&e.data.type==='fill-progress') paint(e.data);
-  });
-  function askFill(){ try{ var sw=navigator.serviceWorker.controller; if(sw) sw.postMessage({type:'fill-progress'}); }catch(e){} }
-  navigator.serviceWorker.ready.then(askFill).catch(function(){});
-  setTimeout(askFill,1500);
 })();
 
 </script>

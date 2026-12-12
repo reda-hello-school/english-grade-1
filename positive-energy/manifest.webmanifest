@@ -1,0 +1,16 @@
+{
+  "name": "طاقة إيجابية",
+  "short_name": "طاقة إيجابية",
+  "description": "جملة حلوة كل يوم، وخانة تكتبي فيها حاجة حلوة حصلت النهاردة.",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#FF6B8F",
+  "theme_color": "#FF5D8F",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}

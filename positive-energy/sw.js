@@ -1,5 +1,5 @@
 var CACHE = "taqa-v1";
-var SHELL = ["./", "./index.html", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png"];
+var SHELL = ["./", "./index.html", "./manifest.webmanifest", "./icon.svg"];
 
 self.addEventListener("install", function (e) {
   self.skipWaiting();
@@ -35,8 +35,8 @@ self.addEventListener("fetch", function (e) {
         caches.open(CACHE).then(function (c) { c.put("./", copy).catch(function () {}); });
         return res;
       }).catch(function () {
-        return caches.match("./").then(function (m) {
-          return m || caches.match("./index.html");
+        return caches.match("./", {ignoreSearch:true}).then(function (m) {
+          return m || caches.match("./index.html", {ignoreSearch:true}) || caches.match("./index.html");
         });
       })
     );
